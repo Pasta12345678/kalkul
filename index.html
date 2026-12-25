@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#202020">
+  <title>Калькулятор замеров</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Калькулятор замеров — главная">
+      <svg class="brand-mark" viewBox="130 108 885 382" role="img" aria-label="АКН" fill="#00bdbd">
+        <path d="M197 232L294 113H473L504 151 391 232H375L294 134 215 232ZM644 151L675 113H854L952 232H933L854 134 774 232H756Z"/>
+        <path d="M229 235H244V346L229 344ZM457 235H477V385L457 382ZM673 235H693V380L673 384ZM899 235H914V344L899 346ZM136 363L209 359 570 419 930 359 1007 363 570 485Z"/>
+        <path fill="white" fill-rule="evenodd" d="M413 232L575 115 737 232H707L575 136 443 232ZM315 351L353 262H361L405 367 388 364 376 336 337 331 328 353ZM342 320L372 323 356 282ZM539 263H554V309L560 307 595 263H613L571 312 617 363H599L560 318H554V363H539ZM748 263H764V304L812 301V263H826V352L812 354V313L763 316V359L748 361Z"/>
+      </svg>
+      <span><strong>Калькулятор</strong><small>замеров</small></span>
+    </a>
+    <nav class="main-nav" aria-label="Основная навигация">
+      <button class="nav-btn active" data-view="calculator">Новый замер</button>
+      <button class="nav-btn" data-view="history">История</button>
+    </nav>
+  </header>
+
+  <main class="page">
+    <section id="calculatorView" class="view">
+      <div class="page-heading">
+        <div>
+          <h1>Калькулятор замеров</h1>
+        </div>
+      </div>
+
+      <div class="workspace">
+        <section class="panel input-panel">
+          <div class="panel-head">
+            <div><h2>Способ расчёта</h2></div>
+          </div>
+          <div class="mode-switch" role="tablist" aria-label="Способ расчёта">
+            <button class="mode-btn selected" data-mode="dimensions" role="tab" aria-selected="true">
+              <span><b>По размерам</b><small>Прямоугольный участок</small></span>
+            </button>
+            <button class="mode-btn" data-mode="coordinates" role="tab" aria-selected="false">
+              <span><b>По координатам</b><small>Участок сложной формы</small></span>
+            </button>
+          </div>
+
+          <form novalidate id="dimensionForm" class="calc-form">
+            <div class="form-title"><h2>Размеры участка</h2></div>
+            <p class="hint">Укажите длину и ширину прямоугольного участка.</p>
+            <div class="field-grid">
+              <label class="field"><span>Длина, м</span><input id="length" type="number" min="0" step="any" inputmode="decimal" placeholder="Например, 25.5" required></label>
+              <label class="field"><span>Ширина, м</span><input id="width" type="number" min="0" step="any" inputmode="decimal" placeholder="Например, 18" required></label>
+            </div>
+            <div class="form-actions">
+              <button class="btn primary" type="submit">Рассчитать <span>→</span></button>
+              <button class="btn secondary" type="reset" id="clearDimensions">Очистить</button>
+            </div>
+          </form>
+
+          <form novalidate id="coordinateForm" class="calc-form hidden">
+            <div class="form-title"><h2>Координаты точек</h2></div>
+            <p class="hint">Добавьте поворотные точки в порядке обхода границы. Все координаты должны быть в одной плоской системе и в метрах.</p>
+            <div class="points-head"><span>Точка</span><span>Координата X, м</span><span>Координата Y, м</span><span></span></div>
+            <div id="pointsList" class="points-list"></div>
+            <div class="point-actions">
+              <button id="addPoint" class="btn add-btn" type="button">＋ Добавить точку</button>
+              <span id="pointCount" class="point-count">4 точки</span>
+            </div>
+            <div class="form-actions">
+              <button class="btn primary" type="submit">Рассчитать <span>→</span></button>
+              <button class="btn secondary" type="button" id="clearCoordinates">Очистить</button>
+            </div>
+          </form>
+        </section>
+
+        <aside class="panel result-panel">
+          <div class="panel-head">
+            <div><h2>Результат расчёта</h2></div>
+            <span class="result-label">РЕЗУЛЬТАТ</span>
+          </div>
+          <div id="emptyResult" class="empty-result">
+            <div class="empty-icon">⌁</div>
+            <h3>Здесь появятся результаты</h3>
+            <p>Выберите способ расчёта и введите исходные данные.</p>
+          </div>
+          <div id="resultContent" class="result-content hidden">
+            <div class="result-main">
+              <span class="result-caption">Площадь участка</span>
+              <strong id="areaValue">—</strong>
+              <span id="hectareValue" class="hectare-value">— га</span>
+            </div>
+            <div class="perimeter-box"><span>Периметр</span><strong id="perimeterValue">— м</strong></div>
+            <div id="plotWrap" class="plot-wrap hidden">
+              <div class="plot-title">Схема контура <small>условное отображение</small></div>
+              <svg id="plot" viewBox="0 0 320 210" role="img" aria-label="Схематичное изображение участка"></svg>
+            </div>
+            <div class="result-actions">
+              <button id="saveResult" class="btn primary" type="button">Сохранить замер</button>
+              <button id="newCalculation" class="btn secondary" type="button">Новый расчёт</button>
+            </div>
+            <p class="result-footnote">Расчёт носит справочный характер и не заменяет официальные кадастровые измерения.</p>
+          </div>
+        </aside>
+      </div>
+      <div class="info-strip"><span class="info-icon">i</span><p><b>Важно:</b> координаты широты и долготы в градусах нельзя вводить напрямую. Используйте плоские координаты одной системы измерения.</p></div>
+    </section>
+
+    <section id="historyView" class="view hidden">
+      <div class="page-heading">
+        <div><p class="eyebrow">СОХРАНЁННЫЕ ДАННЫЕ</p><h1>История замеров</h1><p class="subtitle">Ранее выполненные расчёты на этом устройстве.</p></div>
+        <button id="clearHistory" class="btn danger-outline">Очистить историю</button>
+      </div>
+      <div id="historyList" class="history-list"></div>
+      <div id="emptyHistory" class="history-empty"><div class="empty-icon">◷</div><h3>История пока пуста</h3><p>Сохранённые результаты будут отображаться здесь.</p><button class="btn primary" id="goCalculator">Выполнить замер</button></div>
+    </section>
+  </main>
+
+
+  <div id="detailModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-backdrop" data-close="true"></div>
+    <div class="modal-card">
+      <button class="modal-close" id="closeModal" aria-label="Закрыть">×</button>
+      <p class="eyebrow">СОХРАНЁННЫЙ ЗАМЕР</p><h2 id="modalTitle">Детали расчёта</h2>
+      <div id="modalBody"></div>
+      <button class="btn primary full" id="closeModalBottom">Закрыть</button>
+    </div>
+  </div>
+  <dialog id="notice" aria-labelledby="noticeTitle" aria-describedby="noticeText">
+    <h2 id="noticeTitle"></h2>
+    <p id="noticeText"></p>
+    <form method="dialog" class="form-actions">
+      <button class="btn secondary" value="cancel" autofocus>Отмена</button>
+      <button class="btn primary" value="accept">Хорошо</button>
+    </form>
+  </dialog>
+  <script src="script.js"></script>
+</body>
+</html>
